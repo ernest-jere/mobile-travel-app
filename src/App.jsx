@@ -94,9 +94,9 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen bg-bg-surface-subtle flex justify-center items-start sm:py-8 sm:px-4 font-body text-text-body">
+    <div className="min-h-screen bg-bg-surface-subtle flex justify-center font-body text-text-body">
       {/* Mobile Viewport Shell */}
-      <div className="w-full max-w-md min-h-screen sm:min-h-[844px] sm:my-auto bg-bg-canvas flex flex-col justify-between shadow-xl border border-border-subtle sm:rounded-[32px] overflow-hidden relative">
+      <div className="my-4 mx-auto rounded-md w-full max-w-md min-h-screen bg-bg-canvas flex flex-col justify-between shadow-xl border-x border-border-subtle relative">
         <MobileHeader
           darkMode={darkMode}
           onToggleTheme={() => setDarkMode((d) => !d)}
