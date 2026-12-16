@@ -1,122 +1,173 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import React, { useState, useEffect, useMemo } from 'react';
+import MobileHeader from './components/MobileHeader';
+import BottomNavBar from './components/BottomNavBar';
+import ExploreView from './components/ExploreView';
+import TourDetailSheet from './components/TourDetailSheet';
+import { SavedView, TripsView, ProfileView } from './components/SavedAndTripsViews';
+import { TRAVEL_DESTINATIONS } from './data/mobileTravelData';
 
-function App() {
-  const [count, setCount] = useState(0)
+const USD_TO_ZAR_RATE = 18.5;
+
+export default function App() {
+  const [darkMode, setDarkMode] = useState(false);
+  const [currency, setCurrency] = useState('ZAR');
+  const [activeTab, setActiveTab] = useState('explore');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [selectedTour, setSelectedTour] = useState(null);
+
+  const [savedIds, setSavedIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('mta_saved');
+      return saved ? JSON.parse(saved) : ['kruger-safari'];
+    } catch {
+      return ['kruger-safari'];
+    }
+  });
+
+  const [bookings, setBookings] = useState(() => {
+    try {
+      const saved = localStorage.getItem('mta_bookings');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, [darkMode]);
+
+  useEffect(() => {
+    localStorage.setItem('mta_saved', JSON.stringify(savedIds));
+  }, [savedIds]);
+
+  useEffect(() => {
+    localStorage.setItem('mta_bookings', JSON.stringify(bookings));
+  }, [bookings]);
+
+  const formatPrice = (amountUSD) => {
+    if (currency === 'ZAR') {
+      const zarValue = Math.round(amountUSD * USD_TO_ZAR_RATE);
+      return `R ${zarValue.toLocaleString('en-ZA')}`;
+    }
+    return `$${amountUSD.toLocaleString('en-US')}`;
+  };
+
+  const handleToggleSave = (id) => {
+    setSavedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleBookTour = (newBooking) => {
+    setBookings((prev) => [newBooking, ...prev]);
+    setSelectedTour(null);
+    setActiveTab('bookings');
+  };
+
+  const handleCancelBooking = (bookingId) => {
+    setBookings((prev) => prev.filter((b) => b.bookingId !== bookingId));
+  };
+
+  const filteredDestinations = useMemo(() => {
+    return TRAVEL_DESTINATIONS.filter((dest) => {
+      const matchesCategory = activeCategory === 'All' || dest.category === activeCategory;
+      const q = searchQuery.trim().toLowerCase();
+      const matchesQuery =
+        !q ||
+        dest.title.toLowerCase().includes(q) ||
+        dest.location.toLowerCase().includes(q) ||
+        dest.tag.toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
+    });
+  }, [activeCategory, searchQuery]);
+
+  const savedDestinations = useMemo(
+    () => TRAVEL_DESTINATIONS.filter((dest) => savedIds.includes(dest.id)),
+    [savedIds]
+  );
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-bg-surface-subtle flex justify-center font-body text-text-body">
+      {/* Mobile Viewport Shell */}
+      <div className="w-full max-w-md min-h-screen bg-bg-canvas flex flex-col justify-between shadow-xl border-x border-border-subtle relative">
+        <MobileHeader
+          darkMode={darkMode}
+          onToggleTheme={() => setDarkMode((d) => !d)}
+          currency={currency}
+          onToggleCurrency={() => setCurrency((c) => (c === 'ZAR' ? 'USD' : 'ZAR'))}
+        />
 
-      <div className="ticks"></div>
+        <main className="flex-1 pb-6">
+          {activeTab === 'explore' && (
+            <ExploreView
+              destinations={filteredDestinations}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              activeCategory={activeCategory}
+              onCategoryChange={setActiveCategory}
+              savedIds={savedIds}
+              onToggleSave={handleToggleSave}
+              onSelectTour={setSelectedTour}
+              formatPrice={formatPrice}
+            />
+          )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+          {activeTab === 'saved' && (
+            <SavedView
+              savedDestinations={savedDestinations}
+              onToggleSave={handleToggleSave}
+              onSelectTour={setSelectedTour}
+              onExploreRedirect={() => setActiveTab('explore')}
+              formatPrice={formatPrice}
+            />
+          )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          {activeTab === 'bookings' && (
+            <TripsView
+              bookings={bookings}
+              onCancelBooking={handleCancelBooking}
+              onExploreRedirect={() => setActiveTab('explore')}
+              formatPrice={formatPrice}
+            />
+          )}
+
+          {activeTab === 'profile' && (
+            <ProfileView
+              savedCount={savedIds.length}
+              bookingsCount={bookings.length}
+              currency={currency}
+              onToggleCurrency={() => setCurrency((c) => (c === 'ZAR' ? 'USD' : 'ZAR'))}
+              darkMode={darkMode}
+              onToggleTheme={() => setDarkMode((d) => !d)}
+            />
+          )}
+        </main>
+
+        <BottomNavBar
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          savedCount={savedIds.length}
+          bookingsCount={bookings.length}
+        />
+
+        {selectedTour && (
+          <TourDetailSheet
+            tour={selectedTour}
+            onClose={() => setSelectedTour(null)}
+            isSaved={savedIds.includes(selectedTour.id)}
+            onToggleSave={handleToggleSave}
+            onBookTour={handleBookTour}
+            formatPrice={formatPrice}
+          />
+        )}
+      </div>
+    </div>
+  );
 }
-
-export default App
