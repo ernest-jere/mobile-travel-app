@@ -1,1 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap');
 @import "tailwindcss";
+
+/* === DESIGN-TOKENS:START (do not edit manually) === */
+@theme inline {
+  --color-teal-500: #0d9488;
+  --color-teal-600: #0f766e;
+  --color-amber-400: #fbbf24;
+  --color-white: #ffffff;
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-400: #94a3b8;
+  --color-slate-600: #475569;
+  --color-slate-800: #1e293b;
+  --color-obsidian-900: #111827;
+  --color-obsidian-950: #090d16;
+  --color-slate-900: #0f172b;
+  --font-heading: "Poppins", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --radius-md: 16px;
+  --radius-pill: 9999px;
+  --spacing-screen-pad: 20px;
+  --spacing-card-gap: 16px;
+  --color-bg-canvas: var(--bg-canvas);
+  --color-bg-surface-card: var(--bg-surface-card);
+  --color-bg-surface-subtle: var(--bg-surface-subtle);
+  --color-text-heading: var(--text-heading);
+  --color-text-body: var(--text-body);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-status-rating: var(--status-rating);
+  --color-border-subtle: var(--border-subtle);
+}
+
+:root, .light {
+  --bg-canvas: var(--color-slate-50);
+  --bg-surface-card: var(--color-white);
+  --bg-surface-subtle: var(--color-slate-100);
+  --text-heading: var(--color-slate-900);
+  --text-body: var(--color-slate-600);
+  --brand-primary: var(--color-teal-500);
+  --brand-primary-hover: var(--color-teal-600);
+  --status-rating: var(--color-amber-400);
+  --border-subtle: var(--color-slate-200);
+}
+
+.dark, .dark-theme {
+  --bg-canvas: var(--color-obsidian-950);
+  --bg-surface-card: var(--color-obsidian-900);
+  --bg-surface-subtle: var(--color-slate-800);
+  --text-heading: var(--color-white);
+  --text-body: var(--color-slate-400);
+  --brand-primary: var(--color-teal-500);
+  --brand-primary-hover: var(--color-teal-600);
+  --status-rating: var(--color-amber-400);
+  --border-subtle: var(--color-slate-800);
+}
+/* === DESIGN-TOKENS:END === */
